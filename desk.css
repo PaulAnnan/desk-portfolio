@@ -942,7 +942,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .device[data-wp=mono] :is(.p-lock,.p-home),.wall-mono span{background:radial-gradient(70% 45% at 30% 20%,#5a5a62,transparent 70%),linear-gradient(160deg,#2c2c30,#121214 70%)}
 .wall-sunset span{background:radial-gradient(70% 45% at 15% 18%,#ff6a3d 0%,transparent 70%),radial-gradient(80% 45% at 20% 62%,#7a3cff 0%,transparent 70%),linear-gradient(160deg,#ff8a3d,#c4167a 40%,#4a1fb8 70%,#0d2a9c)}
 /* status bar, brightness and text (Settings) */
-.device .p-screen{filter:brightness(var(--bright,1))}
+.device.dimmed .p-screen{filter:brightness(var(--bright,1))}   /* only when turned down: a filter costs a full redraw every frame */
 .device.lowpower .p-screen{filter:brightness(calc(var(--bright,1) * .85))}
 .device.bold .p-screen{font-weight:600}.device.bold .p-screen b,.device.bold .p-screen h2,.device.bold .p-screen h3{font-weight:800}
 .device.airplane .sb-sig,.device.no-wifi .sb-wifi{display:none}
@@ -1198,9 +1198,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes lock-out{to{opacity:0;transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.lock.welcome .ring i,.screen-ui.signed-in.revealing .lock{animation:none}.lock-load .ring{display:none}}
 /* ---------- second monitor: VS Code (vscode.js) ---------- */
-.screen2{position:absolute;left:0;top:0;width:520px;height:820px;transform-origin:0 0;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;
+.screen2{contain:strict;position:absolute;left:0;top:0;width:520px;height:820px;transform-origin:0 0;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;
   opacity:0;background:#1f1f1f;color:#ccc;font:11px/1.4 "Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-.screen-ui.signed-in~.screen2{opacity:.94;transition:opacity .9s ease 1.5s}
+.screen-ui.signed-in~.screen2{opacity:1;transition:opacity .9s ease 1.5s}
 .screen2 i,.screen2 em,.screen2 u,.screen2 s{font-style:normal;text-decoration:none}
 .screen2 pre{margin:0;font:11.5px/17px "Cascadia Code",Consolas,Menlo,monospace}
 .vs-title{display:flex;align-items:center;gap:10px;height:28px;flex:none;padding:0 10px;background:#181818;border-bottom:1px solid #2b2b2b}
@@ -1237,3 +1237,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .room.busy~.qv{opacity:0;visibility:hidden}
 body:has(.phone.on:not(.full)) .room.busy~.qv{opacity:1;visibility:visible;z-index:11}
 .nojs{position:fixed;inset:0;display:grid;place-content:center;margin:0;padding:24px;background:#050505;text-align:center}.nojs a{color:var(--warm)}
+/* No frosted-glass blur in the room, the computer or the phone: they move every frame, so the blur behind each panel was
+   recomputed every frame and halved the frame rate on ordinary laptops. The panels are a little more solid instead. */
+.room *,.room .pc *,.phone *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.phone .m-round{background-color:rgba(58,58,62,.82)}
+.phone .ph2 .ph2-glass,.phone .ph2-tgrp{background-color:rgba(48,48,52,.86)}
+.room.at-pc .mirror{visibility:hidden}
+.phone .wx-dots,.phone .wx .wx-round{background-color:rgba(62,92,140,.94)}

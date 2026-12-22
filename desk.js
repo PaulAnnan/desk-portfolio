@@ -324,6 +324,7 @@ function enter(name) {
     if (name === 'pc') pcFull(smallScreen());
     panel.hidden = false; requestAnimationFrame(() => panel.classList.add('on'));
     mode = name;
+    if (name === 'pc') setTimeout(() => { if (mode === 'pc') room.classList.add('at-pc'); }, reduced ? 0 : 600);   // fully covers its copy now
     if (name === 'phone') resetPhone();
     panel.querySelector('button')?.focus({preventScroll: true});
   }, reduced ? 0 : 850);
@@ -339,6 +340,7 @@ function leave() {
   if (mode === 'phone') { putDownPhone(); return; }
   const panel = mode === 'pc' ? pc : phone, spot = mode === 'pc' ? spots.pc.el : spots.phone.el;
   if (mode === 'pc') endBoot();
+  room.classList.remove('at-pc');
   updateMirror();                                           // the monitor keeps showing what you left open
   mode = 'zooming';
   panel.classList.remove('on');
@@ -405,6 +407,7 @@ function drawClip() {
 }
 function paintClip(v) {
   const fr = clipFrame(v), path = pts => { cctx.beginPath(); pts.forEach(([px, py], k) => k ? cctx.lineTo(px, py) : cctx.moveTo(px, py)); cctx.closePath(); };
+  cctx.setTransform(clipCanvas.width / W, 0, 0, clipCanvas.height / H, 0, 0);
   cctx.globalCompositeOperation = 'copy'; cctx.drawImage(v, 0, 0, W, H);
   cctx.globalCompositeOperation = 'destination-out'; path(fr.q); cctx.fill();          // the glass: let the live screen through
   if (signedIn) { fr.q2 ||= drift(fr.q, MONITOR2); path(fr.q2); cctx.fill(); fitScreen2(fr.q2); }   // and VS Code on the other monitor
@@ -413,6 +416,10 @@ function paintClip(v) {
   fitQuad(screenUi, 1000, 470, fr.q);
 }
 function showClip(v, on) {
+  if (on && !clipCanvas.classList.contains('show')) {          // no more pixels than the screen can show
+    const k = Math.min(1, fitS * LOOK.zoom * (devicePixelRatio || 1)), cw = Math.round(W * k), ch = Math.round(H * k);
+    if (clipCanvas.width !== cw) { clipCanvas.width = cw; clipCanvas.height = ch; }
+  }
   v.classList.toggle('show', on); clipCanvas.classList.toggle('show', on);
   if (on) { clipSrc = v; clipRaf0 = false; v.shownTime = null; if (!clipRaf) clipRaf = requestAnimationFrame(drawClip); }
   else setTimeout(() => { if (!clipCanvas.classList.contains('show')) { fitQuad(screenUi, 1000, 470, MONITOR); fitScreen2(MONITOR2); } }, 220);   // back on the live room
@@ -1744,7 +1751,7 @@ function applySettings() {
   const dev = $('.device'); if (!dev) return;
   dev.classList.toggle('airplane', settings.airplane); dev.classList.toggle('no-wifi', !settings.wifi || settings.airplane);
   dev.classList.toggle('bold', settings.bold); dev.classList.toggle('lowpower', settings.lowpower); dev.dataset.wp = settings.wall;
-  dev.style.setProperty('--bright', settings.bright / 100);
+  dev.style.setProperty('--bright', settings.bright / 100); dev.classList.toggle('dimmed', settings.bright < 100);
   document.querySelectorAll('.sb-bat').forEach(b => { b.dataset.pct = settings.pct ? '80' : ''; });
   store(SET_KEY, settings);
 }
@@ -2141,19 +2148,37 @@ function login() {
   if (!pw) { wake(); pwField.classList.remove('shake'); void pwField.offsetWidth; pwField.classList.add('shake'); return; }
   lockEl.classList.add('welcome');                          // the spinner and "Welcome"
   if (mode === 'desk') enter('pc');                         // typed from the desk: sit down while it loads
+  // get the desktop drawn while "Welcome" spins (all but invisible), so revealing it doesn't stutter
+  if (!reduced) warmT = setTimeout(() => { pcFull(smallScreen()); pc.classList.add('warming'); pc.hidden = false; }, 1000);
   // then like Windows: the lock screen fades away, the wallpaper fades up, and the icons and taskbar arrive last
   bootT = setTimeout(() => {
-    signIn(); updateMirror();
+    signIn();                                               // the monitor's copy is made when you leave (updateMirror)
     mode = 'pc'; room.classList.remove('at-lock');
-    screenUi.classList.add('revealing'); pc.classList.add('booting');
-    pcFull(smallScreen()); pc.hidden = false; requestAnimationFrame(() => pc.classList.add('on'));
+    screenUi.classList.add('revealing'); pc.classList.add('booting'); pc.classList.remove('warming');
+    pcFull(smallScreen()); pc.hidden = false; requestAnimationFrame(() => { if (mode === 'pc') pc.classList.add('on'); });
     pc.tabIndex = -1; pc.focus({preventScroll: true});      // keyboard goes to the desktop, without a focus box on an icon
     bootT = setTimeout(endBoot, reduced ? 100 : 2300);
   }, reduced ? 600 : 2100);
 }
-let bootT = 0;
+let bootT = 0, warmT = 0;
+// The first time a browser draws the desktop its graphics driver has to prepare, which froze the sign-in for up to half a
+// second. So it's drawn once early, all but invisible, a piece at a time while you're looking around the room.
+addEventListener('desk-settled', () => {
+  if (reduced || phoneOnly()) return;
+  const parts = [...pc.children], end = () => { parts.forEach(n => n.style.visibility = ''); if (!bootT) { pc.classList.remove('warming'); if (mode !== 'pc') pc.hidden = true; } };
+  let i = 0;
+  const step = () => {
+    if (mode !== 'desk' || bootT || i > parts.length) return i ? end() : undefined;
+    if (!i) { parts.forEach(n => n.style.visibility = 'hidden'); pc.classList.add('warming'); pc.hidden = false; }
+    else parts[i - 1].style.visibility = '';
+    i++; setTimeout(step, 180);
+  };
+  setTimeout(step, 1200);
+}, {once: true});
 function endBoot() {                                        // finished, or you stood up halfway
-  clearTimeout(bootT); bootT = 0;
+  clearTimeout(bootT); clearTimeout(warmT); bootT = 0;
+  if (pc.classList.contains('warming')) { pc.classList.remove('warming'); pc.hidden = true; pcFull(false); }
+  if (mode === 'pc') room.classList.add('at-pc');
   screenUi.classList.remove('revealing'); pc.classList.remove('booting'); lockEl.classList.remove('welcome');
   pw = ''; pwDots.textContent = '';
 }
@@ -2234,9 +2259,14 @@ function renderHand() {
   handEl.style.transform = Mx.css(Mx.mul(handExtra, handFrame), HAND_ORIGIN);
 }
 let handFrame = Mx.I;                                  // the mouse hand's frame-space matrix without handExtra
+let handSeen = true, handSeenAt = 0;
 function lifeLoop(now) {
   life.raf = requestAnimationFrame(lifeLoop);
   if (handEl.hidden || mode !== 'desk' && mode !== 'zooming' && mode !== 'phone' && mode !== 'pc' && mode !== 'lock') return;   // alive at the desk, the computer and the phone
+  if (mode === 'pc' || mode === 'lock') {                       // zoomed into the monitor: the hand is usually out of view
+    if (now > handSeenAt) { handSeenAt = now + 500; handSeen = handEl.getBoundingClientRect().top < innerHeight; }
+    if (!handSeen) return;
+  }
   if (now > life.nextNudge) {                                   // every few seconds the resting hand shifts a little
     life.tnx = (Math.random() - .5) * 5; life.tny = (Math.random() - .5) * 3;
     life.nextNudge = now + 3500 + Math.random() * 5000;

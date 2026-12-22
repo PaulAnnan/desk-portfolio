@@ -144,7 +144,7 @@
 
 /* taskbar */
 .pc .taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;justify-content:center;
-  background:rgba(28,28,28,.86);backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4);border-top:1px solid rgba(255,255,255,.06);z-index:5}
+  background:rgba(24,27,38,.95);border-top:1px solid rgba(255,255,255,.06);z-index:5}
 .pc .explorer nav,.pc .mail aside,.pc .settings aside{overflow:auto}
 .pc .tb-center{display:flex;align-items:center;gap:4px}
 .pc .tb-btn{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:4px}
@@ -166,7 +166,7 @@
 
 /* start menu */
 .pc .start{position:absolute;left:50%;bottom:58px;width:min(640px,calc(100vw - 20px));transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .18s cubic-bezier(.1,.9,.2,1),opacity .12s;
-  background:rgba(36,36,36,.93);backdrop-filter:blur(40px) saturate(1.5);-webkit-backdrop-filter:blur(40px) saturate(1.5);border:1px solid rgba(255,255,255,.08);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:6;overflow:hidden}
+  background:rgba(36,37,42,.985);border:1px solid rgba(255,255,255,.08);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:6;overflow:hidden}
 .pc .start.open{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .pc .start .sm-in{padding:28px 32px 18px}
 .pc .start .sm-search{display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;border-radius:18px;background:#1c1c1c;border:1px solid rgba(255,255,255,.08);border-bottom-color:#4cc2ff;color:#aaa;font-size:13px;margin-bottom:22px}
@@ -393,6 +393,7 @@
 .pc.full{--c:1!important}
 .pc .taskbar,.pc .titlebar,.pc .doc-bar,.pc .menu,.pc .start,.pc .sticky{zoom:var(--c,1)}
 /* first sign-in: wallpaper fades up, then icons and note, then the taskbar slides in (.booting is set by desk.js login) */
+.pc.warming{opacity:.002;transition:none;pointer-events:none}
 .pc.booting{transition:opacity 1s ease .4s}
 .pc.booting .wallpaper{animation:boot-wall 1.7s cubic-bezier(.2,.7,.2,1) .4s both}
 .pc.booting .icons,.pc.booting .sticky{animation:boot-fade .6s ease 1.25s both}
