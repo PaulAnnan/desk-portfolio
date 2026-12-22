@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paul Annan — Software Developer in Montréal</title>
+<meta name="description" content="Paul Annan, full-stack software developer in Montréal. Sit at my desk, use the computer, pick up the phone, and see my projects. Open to developer roles, in Montréal or remote.">
+<link rel="canonical" href="https://paulcodes.org/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paulcodes.org/">
+<meta property="og:title" content="Paul Annan — Software Developer in Montréal">
+<meta property="og:description" content="Sit at my desk, use the computer, pick up the phone. Open to developer roles, in Montréal or remote.">
+<meta property="og:image" content="https://paulcodes.org/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Paul Annan's desk: a computer showing the portfolio desktop, a second monitor with code, a phone and a lamp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="desk.css?v=hire-3">
+<link rel="stylesheet" href="pc.css?v=hire-2">
+</head>
+<body>
+<main class="room" id="room">
+  <!-- The 1920×1080 film frame, cover-fit to the window. Everything inside uses frame pixels. -->
+  <div class="frame" id="frame">
+    <div class="look" id="look">
+      <!-- src is picked in desk.js: walk-to-desk.mp4, or the lighter walk-to-desk-mobile.mp4 on phones -->
+      <video id="walk" muted playsinline preload="auto"></video>
+      <img id="still" src="desk-plate.jpg" alt="Seated at a dark desk: main monitor, vertical monitor, desk lamp, headphones, pen cup, phone, keyboard and mouse" hidden>
+
+      <!-- lock screen drawn on the main monitor, warped onto its four corners -->
+      <div class="screen-ui" id="screen-ui" hidden>
+        <div class="lock">
+          <p class="lock-time" data-clock>--:--</p>
+          <p class="lock-date" data-date></p>
+          <p class="lock-user">Paul Annan</p>
+          <div class="pw"><span class="pw-field" id="pw-field"><span id="pw-dots"></span><i class="caret"></i></span><span class="pw-go" id="pw-go" data-act="login">→</span><span class="lock-load"><span class="ring"><i></i><i></i><i></i><i></i><i></i></span>Welcome</span></div>
+          <p class="lock-hint">Type any password and press Enter</p>
+        </div>
+        <!-- once you've signed in: a live miniature of the desktop (a copy of #pc, made by desk.js) -->
+        <div class="mirror" id="mirror" aria-hidden="true"></div>
+        <svg class="cursor" id="cursor" viewBox="0 0 20 28" width="26" height="36"><path d="M2 2v22l6-6 4 9 4-2-4-9h8z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+      <!-- the phone, cut out of the photo; it lifts off the desk when you pick it up -->
+      <img class="desk-phone" id="desk-phone" src="phone.png" alt="" hidden>
+      <!-- phone glow, warped onto the phone glass -->
+      <div class="phone-ui" id="phone-ui" hidden><span data-clock>--:--</span></div>
+
+      <svg class="hotspots" id="hotspots" viewBox="0 0 1920 1080" preserveAspectRatio="none" hidden>
+        <polygon id="hs-pc" tabindex="0" role="button" aria-label="Use the computer" points="636,232 1318,234 1314,568 640,568"/>
+        <polygon id="hs-phone" tabindex="0" role="button" aria-label="Pick up the phone" points="460,716 588,716 484,870 322,864"/>
+      </svg>
+
+      <!-- keys go down when you type: drawn from the photo onto this canvas (desk.js) -->
+      <canvas class="keys" id="keys"></canvas>
+      <!-- touch screens: glowing dots show what you can tap -->
+      <span class="dot" style="left:1190px;top:505px" hidden></span>
+      <span class="dot" style="left:470px;top:780px" hidden></span>
+      <!-- the mouse, cut out of the photo; drag it on the pad to move the pointer on the monitor (hands sit above it) -->
+      <img class="desk-mouse" id="desk-mouse" src="mouse.png" alt="" draggable="false" hidden>
+      <!-- both arms on the keyboard while you type: built by desk.js from typing-rig.js -->
+      <div id="type-arms"></div>
+      <!-- your right arm and hand on the mouse (AI edit of the still, cut out; carries its own mouse under the palm) -->
+      <div class="desk-hand" id="desk-hand" hidden>
+        <img class="full" src="hand.png" alt="" draggable="false">
+        <!-- the same hand without its mouse: shown only while it travels, so the real mouse stays on the pad -->
+        <img class="bare" src="hand-bare.png" alt="" draggable="false">
+        <!-- in-between frames from the typing hand to this grip (src/hand_morph.py) -->
+        <img class="morph" alt="" draggable="false">
+      </div>
+      <!-- your left hand holding the phone, live (same picture the clip ends on); it sways a little in your hand -->
+      <div class="held" id="held" hidden><img src="hold.webp" alt="" draggable="false"><i></i><i></i><i></i><i></i></div>
+      <!-- the phone pick-up / put-down clips (MAGI-2 between the page's own start and end frames); they cover the room while playing -->
+      <video class="phone-clip" id="clip-up" src="phone-pickup.mp4" muted playsinline preload="auto" hidden></video>
+      <video class="phone-clip" id="clip-down" src="phone-putdown.mp4" muted playsinline preload="auto" hidden></video>
+    </div>
+  </div>
+
+  <div class="tag" id="tag" aria-hidden="true"></div>
+  <button class="skip" id="skip">Skip ›</button>
+  <noscript><p class="nojs">This desk needs JavaScript. <a href="quick.html">See the quick view of my work</a> instead.</p></noscript>
+  <p class="hint" id="hint" hidden>Look around with the mouse · drag the desk mouse · type on your keyboard · click the monitor or the phone</p>
+</main>
+<a class="qv" href="quick.html"><span>In a hurry?</span> Quick view</a>
+
+<!-- The computer: opens after the camera zooms into the monitor -->
+<section class="pc" id="pc" hidden aria-label="Computer desktop">
+  <div class="wallpaper"></div>
+  <div class="icons" id="pc-icons"></div>
+  <div class="windows" id="windows"></div>
+  <!-- small screens: the desktop goes full screen, so it needs its own way back to the desk -->
+  <button class="pc-exit" data-leave aria-label="Stand up from the desk">‹ Desk</button>
+
+  <div class="start" id="start-menu" role="dialog" aria-label="Start">
+    <div class="sm-in">
+      <label class="sm-search"><span data-icon="search"></span><input id="sm-q" placeholder="Search for apps, settings, and documents" autocomplete="off"></label>
+      <h4>Pinned <span>All apps ›</span></h4>
+      <div class="pins" id="sm-pins"></div>
+      <h4>Recommended <span>More ›</span></h4>
+      <div class="recs" id="sm-recs"></div>
+    </div>
+    <div class="sm-foot">
+      <span class="me"><img class="avatar" src="linkedin/pfp.webp" alt="">Paul Annan</span>
+      <button class="power" data-leave title="Stand up from the desk" aria-label="Power (stand up)"><svg viewBox="0 0 16 16"><path d="M8 1.5v6"/><path d="M4.6 3.6a6 6 0 1 0 6.8 0"/></svg></button>
+    </div>
+  </div>
+
+  <footer class="taskbar">
+    <div class="tb-left" data-icon="cloud"><span>10°C<small>Mostly cloudy</small></span></div>
+    <div class="tb-center">
+      <button class="tb-btn" id="tb-start" aria-label="Start" data-icon="start"></button>
+      <button class="tb-search" id="tb-search" data-icon="search">Search</button>
+      <span id="tb-apps" style="display:flex;gap:4px"></span>
+    </div>
+    <div class="tb-right">
+      <span class="tray">
+        <svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4" stroke="#fff" fill="none" stroke-width="1.2"/></svg>
+        <svg viewBox="0 0 16 16"><path d="M1.5 6a9.5 9.5 0 0 1 13 0M3.8 8.5a6.2 6.2 0 0 1 8.4 0M6 11a3 3 0 0 1 4 0" stroke="#fff" fill="none" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="13.3" r="1" fill="#fff"/></svg>
+        <svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.8a6 6 0 0 1 0 8.4" stroke="#fff" fill="none" stroke-width="1.1" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 16 16"><rect x="1" y="4.5" width="12" height="7" rx="1.5" fill="none" stroke="#fff" stroke-width="1.1"/><rect x="2.6" y="6.1" width="7" height="3.8" rx=".6" fill="#6ccb5f"/><path d="M14 7v2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </span>
+      <span class="tb-clock"><span id="tb-time">--:--</span><br><span id="tb-date"></span></span>
+    </div>
+  </footer>
+</section>
+
+<!-- The phone: lifts off the desk to the middle of the screen (desk.js flyPhone) -->
+<section class="phone held" id="phone" hidden aria-label="Phone">
+  <div class="device">
+    <div class="notch"></div>
+    <div class="p-screen p-lock" id="p-lock">
+      <div class="p-status"><span class="sb-time" data-clock-short>--:--</span><span class="sb-right">
+        <svg viewBox="0 0 18 12" class="sb-sig"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
+        <svg viewBox="0 0 16 12" class="sb-wifi"><path d="M8 11.5l2.2-2.6a3.2 3.2 0 0 0-4.4 0zM3.6 6.6l1.5 1.7a4.4 4.4 0 0 1 5.8 0l1.5-1.7a6.6 6.6 0 0 0-8.8 0zM.8 3.6l1.5 1.7a8.6 8.6 0 0 1 11.4 0l1.5-1.7a10.8 10.8 0 0 0-14.4 0z"/></svg>
+        <span class="sb-bat"><i></i></span></span></div>
+      <p class="p-date" data-date></p>
+      <p class="p-time" data-clock-short>--:--</p>
+      <div class="lock-note"><b>Paul Annan</b><span>Software developer · tap to see my work</span></div>
+      <div class="lock-btns"><span><svg viewBox="0 0 24 24"><path d="M8 3h8v3l-2 4v10h-4V10L8 6z" fill="#fff"/></svg></span><span><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2.5" fill="#fff"/><path d="M8.5 7l1.5-2h4l1.5 2" fill="#fff"/><circle cx="12" cy="13" r="3.4" fill="#555"/></svg></span></div>
+      <button class="p-unlock" id="p-unlock">Tap to unlock</button>
+    </div>
+    <div class="p-screen p-home" id="p-home" hidden>
+      <div class="p-status"><span class="sb-time" data-clock-short>--:--</span><span class="sb-right">
+        <svg viewBox="0 0 18 12" class="sb-sig"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
+        <svg viewBox="0 0 16 12" class="sb-wifi"><path d="M8 11.5l2.2-2.6a3.2 3.2 0 0 0-4.4 0zM3.6 6.6l1.5 1.7a4.4 4.4 0 0 1 5.8 0l1.5-1.7a6.6 6.6 0 0 0-8.8 0zM.8 3.6l1.5 1.7a8.6 8.6 0 0 1 11.4 0l1.5-1.7a10.8 10.8 0 0 0-14.4 0z"/></svg>
+        <span class="sb-bat"><i></i></span></span></div>
+      <div class="widgets">
+        <button class="widget w-weather" data-app="weather"><b>Montreal ➤</b><strong>-2°</strong><span>☁︎</span><small>Mostly Cloudy<br>H:1° L:-6°</small></button>
+        <button class="widget w-cal" data-app="calendar"><em data-dow-long></em><strong data-dom></strong><small>Open to new roles</small></button>
+      </div>
+      <div class="w-labels"><span>Weather</span><span>Calendar</span></div>
+      <div class="apps"><button class="app" data-app="contact"><i class="ic g-msg"><svg viewBox="0 0 24 24"><path d="M12 4C6.5 4 3 7.3 3 11.2c0 2.2 1.1 4.1 3 5.4L5.3 20l3.7-2c1 .3 2 .4 3 .4 5.5 0 9-3.3 9-7.2S17.5 4 12 4z" fill="#fff"/></svg></i><span>Messages</span></button><button class="app" data-app="calendar"><i class="ic g-cal"><em data-dow></em><strong data-dom></strong></i><span>Calendar</span></button><button class="app" data-app="photos"><i class="ic g-photos"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#ff9f0a" opacity=".85" transform="rotate(0 12 12)"/><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#ffd60a" opacity=".85" transform="rotate(45 12 12)"/><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#30d158" opacity=".85" transform="rotate(90 12 12)"/><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#64d2ff" opacity=".85" transform="rotate(135 12 12)"/><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#0a84ff" opacity=".85" transform="rotate(180 12 12)"/><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#bf5af2" opacity=".85" transform="rotate(225 12 12)"/><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#ff375f" opacity=".85" transform="rotate(270 12 12)"/><ellipse cx="12" cy="7.2" rx="2.4" ry="4.2" fill="#ff453a" opacity=".85" transform="rotate(315 12 12)"/></svg></i><span>Photos</span></button><button class="app" data-app="camera"><i class="ic g-cam"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2.5" fill="#3a3a3c"/><path d="M8.5 7l1.5-2h4l1.5 2" fill="#3a3a3c"/><circle cx="12" cy="13" r="3.6" fill="#1c1c1e" stroke="#8e8e93" stroke-width="1.2"/></svg></i><span>Camera</span></button><button class="app" data-app="linkedin"><i class="ic g-in"><b>in</b></i><span>LinkedIn</span></button><button class="app" data-app="github"><i class="ic g-gh"><svg viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 0 0-2.8 17.1c.4.1.6-.2.6-.4v-1.5c-2.4.5-2.9-1.1-2.9-1.1-.4-1-1-1.3-1-1.3-.8-.5.1-.5.1-.5.9.1 1.3.9 1.3.9.8 1.4 2.1 1 2.6.8.1-.6.3-1 .6-1.2-1.9-.2-4-1-4-4.3 0-1 .3-1.7.9-2.4-.1-.2-.4-1.1.1-2.3 0 0 .7-.2 2.4.9a8.3 8.3 0 0 1 4.4 0c1.7-1.1 2.4-.9 2.4-.9.5 1.2.2 2.1.1 2.3.6.6.9 1.4.9 2.4 0 3.4-2.1 4.1-4 4.3.3.3.6.8.6 1.6v2.4c0 .2.2.5.6.4A8.8 8.8 0 0 0 12 3.2z" fill="#fff"/></svg></i><span>GitHub</span></button><button class="app" data-app="resume"><i class="ic g-cv"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z" fill="#fff"/><path d="M14 3v4h4" fill="#ffd8a8"/><path d="M9.5 11h6M9.5 14h6M9.5 17h4" stroke="#e8743d" stroke-width="1.3"/></svg></i><span>Résumé</span></button><button class="app" data-app="clock"><i class="ic g-clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 6.5V12l3.5 2" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1" fill="#ff9f0a"/></svg></i><span>Clock</span></button><button class="app" data-app="projects"><i class="ic g-proj"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#fff"/><path d="M3 10h18" stroke="#5ac8fa" stroke-width="1.2"/></svg></i><span>Projects</span></button><button class="app" data-app="notes"><i class="ic g-notes"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2" fill="#fff"/><rect x="4" y="3.5" width="16" height="4" rx="2" fill="#ffd60a"/><path d="M7 11h10M7 14h10M7 17h6" stroke="#c7c7cc" stroke-width="1.2"/></svg></i><span>Notes</span></button><button class="app" data-app="maps"><i class="ic g-maps"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z" fill="#e9f5e1"/><path d="M9 3v16M15 5v16" stroke="#b5d6a7"/><path d="M3 13c5-1 8 3 18-2" stroke="#ffcc00" stroke-width="1.8" fill="none"/><circle cx="12" cy="9" r="2.2" fill="#ff3b30"/></svg></i><span>Maps</span></button><button class="app" data-app="settings"><i class="ic g-set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#e5e5ea" stroke-width="3" stroke-dasharray="2.2 1.7"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#e5e5ea" stroke-width="1.8"/><circle cx="12" cy="12" r="1.6" fill="#e5e5ea"/></svg></i><span>Settings</span></button></div>
+      <div class="p-search">⌕ Search</div>
+      <div class="dock"><button class="app" data-app="phonecall"><i class="ic g-phone"><svg viewBox="0 0 24 24"><path d="M7.6 3.5l2.2 3.6-1.6 2a10 10 0 0 0 6.7 6.7l2-1.6 3.6 2.2-.9 3c-.2.6-.8 1-1.4 1A15.5 15.5 0 0 1 3.6 6.8c0-.6.4-1.2 1-1.4z" fill="#fff"/></svg></i><span>Phone</span></button><button class="app" data-app="web"><i class="ic g-web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M14.8 9.2l-1.9 3.7-3.7 1.9 1.9-3.7z" fill="#fff"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2" stroke="#fff" stroke-width="1.2"/></svg></i><span>Browser</span></button><button class="app" data-app="mail"><i class="ic g-mail"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="#fff"/><path d="M3.5 7l8.5 6.5L20.5 7" fill="none" stroke="#1d8cf8" stroke-width="1.6"/></svg></i><span>Mail</span></button><button class="app" data-app="music"><i class="ic g-music"><svg viewBox="0 0 24 24"><path d="M9 17.5V7l10-2v10.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="7" cy="17.5" r="2.3" fill="#fff"/><circle cx="17" cy="15.5" r="2.3" fill="#fff"/></svg></i><span>Music</span></button></div>
+    </div>
+    <div class="p-screen p-app" id="p-app" hidden>
+      <button class="p-back" id="p-back">‹ Back</button>
+      <div class="p-app-body" id="p-app-body"></div>
+    </div>
+    <div class="p-bar"></div>
+    <!-- the photo of the phone's glass, flattened; covers the device while it lifts, then fades -->
+    <img class="device-photo" id="device-photo" src="phone-flat.jpg" alt="">
+  </div>
+  <!-- the fingertips that wrap over the screen edge, drawn on top of the phone UI (src/hold_prep.py) -->
+  <img class="held-fingers" id="held-fingers" src="hold-fingers.webp" alt="" draggable="false">
+  <button class="leave phone-leave" data-leave>Put phone down</button>
+</section>
+
+<!-- finger presses: a smooth displacement that bends the fingertip down (map from src/finger_map.py) -->
+<svg id="fx" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="press" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="870" height="500" color-interpolation-filters="sRGB">
+    <feImage href="finger-map.png" x="0" y="0" width="870" height="500" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap id="press-l" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="a"/>
+    <feDisplacementMap id="press-r" in="a" in2="map" scale="0" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+</svg>
+<script src="keys.js"></script>
+<script src="typing-rig.js"></script>
+<script src="hand-morph.js"></script>
+<script src="phone-clip-track.js?v=mask-2"></script>
+<script src="phone-end.js"></script>
+<script src="hold-rig.js"></script>
+<script type="module">import {buildPrompt} from "./chat-personas.mjs"; window.CHAT_PROMPT = buildPrompt;</script>
+<script src="vscode.js?v=1"></script>
+<script src="desk.js?v=hire-1"></script>
+<script src="contact.js?v=2"></script>
+<script src="pc.js?v=hire-3"></script>
+</body>
+<!-- served from a Raspberry Pi, updated from GitHub -->
+</html>

@@ -1,0 +1,13 @@
+# working files that the site doesn't need
+ai/
+src/
+desk-still.png
+hand-morph.json
+phone-end.json
+type-fit.json
+type-l.png
+type-r.png
+chat-worker/node_modules/
+chat-worker/.wrangler/
+.dev.vars
+*.py

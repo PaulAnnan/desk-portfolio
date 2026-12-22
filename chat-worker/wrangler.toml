@@ -1,0 +1,19 @@
+name = "paul-phone-chat"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Your site's origin(s), comma-separated, e.g. "https://paulcodes.org,https://www.paulcodes.org".
+# Requests from other sites are refused, so nobody else can spend your API credits.
+ALLOWED_ORIGIN = "https://paulcodes.org"
+# Replies per visitor per day, and for the whole site per day (needs the CHAT_KV binding below).
+PER_VISITOR_DAILY = "40"
+SITE_DAILY = "2000"
+
+# Daily caps: create a KV namespace with  npx wrangler kv namespace create CHAT_KV  and paste its id here.
+# [[kv_namespaces]]
+# binding = "CHAT_KV"
+# id = "<your namespace id>"
+
+# The API key is a secret, never in this file:  npx wrangler secret put ANTHROPIC_API_KEY
