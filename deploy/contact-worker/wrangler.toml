@@ -1,0 +1,19 @@
+name = "paulcodes-contact"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "paulcodes.org/api/contact", zone_name = "paulcodes.org" }]
+
+[vars]
+TO = "annanpaul@icloud.com"   # must be a confirmed Email Routing destination
+
+[[send_email]]
+name = "MAIL"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "4101"
+simple = { limit = 4, period = 60 }
+
+[observability]
+enabled = true

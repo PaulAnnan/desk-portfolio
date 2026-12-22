@@ -1128,7 +1128,7 @@ function initMailApp(root) {
     const href = `mailto:${P_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
     const note = nw.querySelector('.ml-note'), btn = nw.querySelector('.ml-send'); note.hidden = false;
     if (!/^\S+@\S+\.\S+$/.test(from)) { note.textContent = 'Add your email in the From line so Paul can reply.'; nw.querySelector('.ml-from').focus(); return; }
-    note.textContent = 'Sending…'; btn.disabled = true;
+    note.textContent = 'Sending… this can take a few seconds'; btn.disabled = true;
     try { await sendToPaul({name: from, from, subj, body}); nw.querySelector('.ml-body').value = ''; nw.querySelector('.ml-subj').value = ''; note.textContent = 'Sent. Paul will reply by email.'; return; }
     catch { btn.disabled = false; location.href = href; }        // not delivered: use their own email app
     note.innerHTML = `Your email app should open with this message: hit send there. If nothing opened, write to <a href="${href}">${P_EMAIL}</a> <button type="button" class="ml-copy">Copy</button>`;

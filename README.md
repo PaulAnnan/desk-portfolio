@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript, no build step. Every push to the main repository
 - `pc.js`, `pc.css`: the computer (projects, résumé, mail, terminal)
 - `vscode.js`: the second monitor, showing this site's own source
 - `quick.html`: everything on one plain page
-- `contact.js`: where the contact forms send messages (for now, the visitor's email app)
+- `contact.js`: sends the contact forms to Paul through `deploy/contact-worker/` (Cloudflare Worker)
 - `chat-personas.mjs`: who answers in Messages
 - `chat-worker/`: optional Cloudflare Worker that lets Claude answer texts (see its README)
 

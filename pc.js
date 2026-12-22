@@ -129,7 +129,7 @@ function initMail(el) {
       main.innerHTML = `<button class="back" data-view="sent">‹ Sent</button><h3>${esc(m.subj)}</h3>
         <div class="from"><span class="av you">${esc((m.name || '?')[0].toUpperCase())}</span><div>${esc(m.name)}<small>to Paul Annan · ${esc(m.time)}</small></div></div>
         <div class="msg"><p class="pre">${esc(m.body)}</p>
-        <p class="mail-note">${m.ok ? 'Delivered to my inbox. I’ll reply by email. You can also write to me directly:' : `This opened in your email app: press send there. If it didn’t open, <a href="${esc(mailtoHref(m.subj, m.full))}">try again</a> or copy my address:`}
+        <p class="mail-note">${m.ok ? 'Delivered to my inbox. I’ll reply by email. You can also write to me directly:' : `This couldn’t be sent from here, so it opened in your email app: press send there. If it didn’t open, <a href="${esc(mailtoHref(m.subj, m.full))}">try again</a> or copy my address:`}
           <button class="copy" data-copy="${EMAIL}">Copy</button></p></div>`;
     } else {
       main.innerHTML = `<form class="compose" novalidate>
@@ -140,7 +140,7 @@ function initMail(el) {
         <div class="chips">${TOPICS.map((t, k) => `<button type="button" data-topic="${k}">${t[0]}</button>`).join('')}</div>
         <textarea name="body" placeholder="Write your message…"></textarea>
         <div class="send-row"><span class="err" aria-live="polite"></span><button class="send" type="submit">Send ➤</button></div>
-        <div class="sending" hidden><i></i><span>Sending…</span></div>
+        <div class="sending" hidden><i></i><span>Sending… this can take a few seconds</span></div>
       </form>`;
       const f = main.querySelector('form'), fld = k => f.elements.namedItem(k);
       for (const k in draft) fld(k).value = draft[k];

@@ -169,24 +169,24 @@ footer{padding:28px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
         <label>Your email<input name="from" type="email" autocomplete="email" required></label>
         <label class="wide">Message<textarea name="body" required></textarea></label>
         <label class="hp" aria-hidden="true">Leave this empty<input name="honey" tabindex="-1" autocomplete="off"></label>
-        <div class="wide"><button class="btn pri">Write the email</button></div>
+        <div class="wide"><button class="btn pri">Send message</button></div>
         <p class="wide" id="status" role="status"></p>
       </form>
     </section>
   </main>
   <footer>This page is the short version. <a href="./">Sit at the desk</a> for the full one.</footer>
 </div>
-<script src="contact.js?v=2"></script>
+<script src="contact.js?v=4"></script>
 <script>
 const f = document.getElementById('f'), status = document.getElementById('status');
 f.addEventListener('submit', async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button');
-  btn.disabled = true; status.textContent = 'Sending…';
+  btn.disabled = true; status.textContent = 'Sending… this can take a few seconds';
   try { await sendToPaul({...d, subj: `message from ${d.name}`}); f.reset(); status.textContent = 'Sent. I’ll reply by email.'; }
   catch {
     const a = document.createElement('a'); a.href = sendToPaul.mailto('Hello from your portfolio', `${d.body}\n\n— ${d.name}\n${d.from}`); a.textContent = 'open it again'; location.href = a.href;
-    status.replaceChildren('Your email app should open with this message: press send there. If nothing opened, ', a, ' or write to the address above.');
+    status.replaceChildren('That couldn’t be sent from here, so your email app should open with the message: press send there. If nothing opened, ', a, ' or write to the address above.');
   }
   btn.disabled = false;
 });
